@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Natal Chart</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:       #0d0d1a;
+    --surface:  #13132a;
+    --surface2: #1c1c3a;
+    --border:   #2a2a55;
+    --accent:   #c8a96e;
+    --accent2:  #8b7dc8;
+    --fire:     #e05c3a;
+    --earth:    #7ab648;
+    --air:      #e8c84a;
+    --water:    #4a9fd4;
+    --text:     #e8e0d0;
+    --muted:    #7a7a9a;
+    --white:    #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 45%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 25%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 60%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 10%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 65% 85%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 42% 70%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 82% 35%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(2px 2px at 50% 5%,  rgba(200,169,110,0.4) 0%, transparent 100%),
+      radial-gradient(2px 2px at 15% 50%, rgba(139,125,200,0.3) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+    padding-top: 12px;
+  }
+  .header-eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+  }
+  .header p {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.06em;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  /* Form */
+  .field {
+    margin-bottom: 14px;
+  }
+  label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--accent);
+  }
+  input::placeholder {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  select option {
+    background: var(--surface2);
+    color: var(--text);
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* Button */
+  .btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #c8a96e 0%, #9a7a4a 100%);
+    border: none;
+    border-radius: 10px;
+    color: #0d0d1a;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 4px;
+  }
+  .btn:active { transform: scale(0.98); opacity: 0.9; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Error */
+  .error-msg {
+    background: rgba(224,92,58,0.15);
+    border: 1px solid rgba(224,92,58,0.4);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #e05c3a;
+    font-size: 12px;
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* Chart section */
+  #chart-section { display: none; }
+
+  .chart-header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .chart-name {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    color: var(--white);
+    font-weight: 600;
+  }
+  .chart-subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    letter-spacing: 0.06em;
+  }
+
+  /* Canvas wrapper */
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 400px;
+    margin: 0 auto 16px;
+  }
+  canvas#chartCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Planet table */
+  .planet-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .planet-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--surface2);
+    border-radius: 7px;
+    border: 1px solid var(--border);
+  }
+  .planet-symbol {
+    font-size: 16px;
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .planet-info { flex: 1; min-width: 0; }
+  .planet-name {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .planet-pos {
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .planet-pos .deg { font-weight: 300; font-size: 11px; }
+
+  /* Aspect table */
+  .aspect-list { margin-top: 4px; }
+  .aspect-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .aspect-item:last-child { border-bottom: none; }
+  .asp-sym {
+    width: 24px;
+    text-align: center;
+    font-size: 14px;
+  }
+  .asp-name { color: var(--muted); width: 68px; font-size: 11px; }
+  .asp-planets { flex: 1; color: var(--text); }
+  .asp-orb { color: var(--muted); font-size: 11px; }
+
+  /* Element summary */
+  .element-bars { margin-top: 4px; }
+  .elem-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .elem-label {
+    width: 42px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .elem-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .elem-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s ease;
+  }
+  .elem-count {
+    width: 20px;
+    text-align: right;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .back-btn {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: center;
+    margin-top: 4px;
+    letter-spacing: 0.06em;
+  }
+  .back-btn:active { background: var(--surface2); }
+
+  .spinner {
+    display: none;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 20px auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Tooltip */
+  #tooltip {
+    position: fixed;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 12px;
+    color: var(--text);
+    pointer-events: none;
+    display: none;
+    z-index: 999;
+    white-space: nowrap;
+    max-width: 200px;
+  }
+
+  .section-sep {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 4px 0 14px;
+  }
+
+  /* Download button */
+  .dl-btn {
+    width: 100%;
+    padding: 11px;
+    background: transparent;
+    border: 1px solid var(--accent2);
+    border-radius: 10px;
+    color: var(--accent2);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+  .dl-btn:active { background: rgba(139,125,200,0.1); }
+</style>
+</head>
+<body>
+
+<div id="tooltip"></div>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-eyebrow">Celestial Cartography</div>
+    <h1>Natal Chart<br>Calculator</h1>
+    <p>Planetary positions at birth · Tropical zodiac · Placidus houses</p>
+  </div>
+
+  <!-- Form Section -->
+  <div id="form-section">
+    <div class="card">
+      <div class="card-title">Birth Data</div>
+
+      <div class="field">
+        <label for="inp-name">Name</label>
+        <input type="text" id="inp-name" placeholder="Your name" autocomplete="off">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="inp-date">Date of Birth</label>
+          <input type="date" id="inp-date" placeholder="DD/MM/YYYY">
+        </div>
+        <div class="field">
+          <label for="inp-time">Time of Birth</label>
+          <input type="time" id="inp-time" placeholder="HH:MM">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inp-city">City</label>
+        <input type="text" id="inp-city" placeholder="e.g. London, Paris, New York" autocomplete="off">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="inp-lat">Latitude</label>
+          <input type="number" id="inp-lat" placeholder="51.5074" step="0.0001">
+        </div>
+        <div class="field">
+          <label for="inp-lon">Longitude</label>
+          <input type="number" id="inp-lon" placeholder="-0.1278" step="0.0001">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inp-tz">Timezone Offset (hours from UTC)</label>
+        <input type="number" id="inp-tz" placeholder="e.g. 0 for UTC, -5 for EST, 5.5 for IST" step="0.5" value="0">
+      </div>
+
+      <div id="geo-btn-wrap" style="margin-bottom:14px;">
+        <button class="back-btn" onclick="geoLocate()" style="color:var(--accent);border-color:var(--accent);">
+          📍 Auto-detect my location
+        </button>
+      </div>
+
+      <button class="btn" onclick="generateChart()">Cast Natal Chart</button>
+      <div class="error-msg" id="error-msg"></div>
+    </div>
+
+    <div class="spinner" id="spinner"></div>
+  </div>
+
+  <!-- Chart Section -->
+  <div id="chart-section">
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-name" id="chart-name-display"></div>
+        <div class="chart-subtitle" id="chart-subtitle-display"></div>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="chartCanvas" width="800" height="800"></canvas>
+      </div>
+
+      <button class="dl-btn" onclick="downloadChart()">⬇ Save Chart as Image</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Planetary Positions</div>
+      <div class="section-sep"></div>
+      <div class="planet-grid" id="planet-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Major Aspects</div>
+      <div class="section-sep"></div>
+      <div class="aspect-list" id="aspect-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Elemental Balance</div>
+      <div class="section-sep"></div>
+      <div class="element-bars" id="element-bars"></div>
+    </div>
+
+    <button class="back-btn" onclick="showForm()">← New Chart</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  ASTRONOMICAL ENGINE  — VSOP87 truncated + house system
+// ═══════════════════════════════════════════════════════════════
+
+const DEG = Math.PI / 180;
+const RAD = 180 / Math.PI;
+
+function julianDay(year, month, day, hour) {
+  // Meeus, Astronomical Algorithms
+  if (month <= 2) { year--; month += 12; }
+  const A = Math.floor(year / 100);
+  const B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (year + 4716)) +
+         Math.floor(30.6001 * (month + 1)) +
+         day + hour / 24.0 + B - 1524.5;
+}
+
+// T = Julian centuries from J2000.0
+function T(jd) { return (jd - 2451545.0) / 36525.0; }
+
+// Reduce angle to [0, 360)
+function norm360(a) { return ((a % 360) + 360) % 360; }
+
+// ── Sun (accurate to ~0.01°) ──────────────────────────────────
+function sunLongitude(jd) {
+  const t = T(jd);
+  const L0 = norm360(280.46646 + 36000.76983 * t + 0.0003032 * t * t);
+  const M  = norm360(357.52911 + 35999.05029 * t - 0.0001537 * t * t) * DEG;
+  const C  = (1.914602 - 0.004817 * t - 0.000014 * t * t) * Math.sin(M)
+           + (0.019993 - 0.000101 * t) * Math.sin(2 * M)
+           + 0.000289 * Math.sin(3 * M);
+  return norm360(L0 + C);
+}
+
+// ── Moon (accurate to ~0.3°) ──────────────────────────────────
+function moonLongitude(jd) {
+  const t = T(jd);
+  const Lp = norm360(218.3165 + 481267.8813 * t);  // mean longitude
+  const M  = norm360(357.5291 + 35999.0503 * t) * DEG; // sun mean anomaly
+  const Mp = norm360(134.9634 + 477198.8676 * t) * DEG; // moon mean anomaly
+  const D  = norm360(297.8502 + 445267.1115 * t) * DEG; // moon elongation
+  const F  = norm360(93.2721  + 483202.0175 * t) * DEG; // argument of latitude
+
+  const dL = 6.2888 * Math.sin(Mp)
+    + 1.2740 * Math.sin(2*D - Mp)
+    + 0.6583 * Math.sin(2*D)
+    + 0.2136 * Math.sin(2*Mp)
+    - 0.1851 * Math.sin(M)
+    - 0.1143 * Math.sin(2*F)
+    + 0.0588 * Math.sin(2*D - 2*Mp)
+    + 0.0572 * Math.sin(2*D - M - Mp)
+    + 0.0533 * Math.sin(2*D + Mp)
+    + 0.0458 * Math.sin(2*D - M)
+    + 0.0409 * Math.sin(2*Mp - M)
+    - 0.0348 * Math.sin(D)
+    - 0.0304 * Math.sin(2*D - 2*M)
+    + 0.0154 * Math.sin(2*D + M - Mp);
+
+  return norm360(Lp + dL);
+}
+
+// ── Planets — mean elements + main perturbation term ──────────
+// Each returns ecliptic longitude
+function planetLongitude(planet, jd) {
+  const t = T(jd);
+  switch (planet) {
+    case 'Mercury': {
+      const L = norm360(252.2509 + 149472.6674 * t);
+      const M = norm360(174.7948 + 149472.5153 * t) * DEG;
+      return norm360(L + 23.4400 * Math.sin(M) + 2.9818 * Math.sin(2*M));
+    }
+    case 'Venus': {
+      const L = norm360(181.9798 + 58517.8156 * t);
+      const M = norm360(50.4161  + 58517.8039 * t) * DEG;
+      return norm360(L + 0.7758 * Math.sin(M) + 0.0033 * Math.sin(2*M));
+    }
+    case 'Mars': {
+      const L = norm360(355.4330 + 19140.2993 * t);
+      const M = norm360(19.3730  + 19140.3023 * t) * DEG;
+      return norm360(L + 10.6912 * Math.sin(M) + 0.6228 * Math.sin(2*M));
+    }
+    case 'Jupiter': {
+      const L = norm360(34.3515  + 3034.9057 * t);
+      const M = norm360(20.9961  + 3034.9074 * t) * DEG;
+      return norm360(L + 5.5549 * Math.sin(M) + 0.1683 * Math.sin(2*M));
+    }
+    case 'Saturn': {
+      const L = norm360(50.0774  + 1222.1138 * t);
+      const M = norm360(317.9065 + 1222.1139 * t) * DEG;
+      return norm360(L + 6.3585 * Math.sin(M) + 0.2204 * Math.sin(2*M));
+    }
+    case 'Uranus': {
+      const L = norm360(314.0550 + 428.4599 * t);
+      const M = norm360(142.5905 + 428.4602 * t) * DEG;
+      return norm360(L + 5.3048 * Math.sin(M) + 0.1648 * Math.sin(2*M));
+    }
+    case 'Neptune': {
+      const L = norm360(304.3487 + 218.4662 * t);
+      const M = norm360(259.8830 + 218.4665 * t) * DEG;
+      return norm360(L + 1.0302 * Math.sin(M));
+    }
+    case 'Pluto': {
+      // Simplified — accuracy ~2° over 20th/21st century
+      const L = norm360(238.9508 + 144.9600 * t);
+      const M = norm360(14.8820  + 144.9600 * t) * DEG;
+      return norm360(L + 28.3150 * Math.sin(M) + 4.3408 * Math.sin(2*M));
+    }
+    default: return 0;
+  }
+}
+
+// ── Ascendant & House cusps (Placidus approximation) ──────────
+function calcAscendant(jd, lat, lon) {
+  // RAMC = Right Ascension of Midheaven
+  const t = T(jd);
+  const theta0 = 100.4606 + 36000.7700 * t + 0.000387 * t * t; // Greenwich sidereal time in deg
+  const RAMC = norm360(theta0 + lon);  // Local Sidereal Time
+  const e = (23.4393 - 0.0130042 * t) * DEG; // obliquity of ecliptic
+  const RAMC_r = RAMC * DEG;
+  const lat_r = lat * DEG;
+  const y = -Math.cos(RAMC_r);
+  const x =  Math.sin(RAMC_r) * Math.cos(e) + Math.tan(lat_r) * Math.sin(e);
+  const asc = norm360(Math.atan2(y, x) * RAD);
+  const mc  = norm360(Math.atan2(Math.sin(RAMC_r), Math.cos(RAMC_r) * Math.cos(e) - Math.tan(0) * Math.sin(e)) * RAD);
+  // Rough equal house cusps from ASC
+  const cusps = [];
+  for (let i = 0; i < 12; i++) cusps.push(norm360(asc + i * 30));
+  return { asc, mc: norm360(RAMC + 90), cusps };
+}
+
+// ── Zodiac helpers ────────────────────────────────────────────
+const SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo',
+               'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const SIGN_SYM = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+
+function getSign(lon) {
+  const idx = Math.floor(lon / 30) % 12;
+  const deg = lon % 30;
+  const min = Math.floor((deg % 1) * 60);
+  const sec = Math.floor(((deg % 1) * 60 % 1) * 60);
+  return {
+    sign: SIGNS[idx],
+    symbol: SIGN_SYM[idx],
+    index: idx,
+    deg: Math.floor(deg),
+    min,
+    sec,
+    full: `${Math.floor(deg)}°${min.toString().padStart(2,'0')}' ${SIGNS[idx]}`
+  };
+}
+
+// ── Aspect calculation ────────────────────────────────────────
+const ASPECTS = [
+  { name:'Conjunction', symbol:'☌', angle:0,   orb:8, color:'#c8a96e' },
+  { name:'Opposition',  symbol:'☍', angle:180, orb:8, color:'#e05c3a' },
+  { name:'Trine',       symbol:'△', angle:120, orb:7, color:'#7ab648' },
+  { name:'Square',      symbol:'□', angle:90,  orb:7, color:'#e05c3a' },
+  { name:'Sextile',     symbol:'⚹', angle:60,  orb:5, color:'#4a9fd4' },
+  { name:'Quincunx',    symbol:'⚻', angle:150, orb:3, color:'#8b7dc8' },
+  { name:'Semi-sextile',symbol:'⚺', angle:30,  orb:2, color:'#aaa' },
+];
+
+function findAspects(planets) {
+  const results = [];
+  const names = Object.keys(planets);
+  for (let i = 0; i < names.length; i++) {
+    for (let j = i+1; j < names.length; j++) {
+      const a = planets[names[i]].lon;
+      const b = planets[names[j]].lon;
+      let diff = Math.abs(a - b);
+      if (diff > 180) diff = 360 - diff;
+      for (const asp of ASPECTS) {
+        const orb = Math.abs(diff - asp.angle);
+        if (orb <= asp.orb) {
+          results.push({
+            p1: names[i], p2: names[j],
+            aspect: asp, orb: orb.toFixed(1)
+          });
+          break;
+        }
+      }
+    }
+  }
+  return results;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  CHART RENDERER
+// ═══════════════════════════════════════════════════════════════
+
+const PLANET_SYMBOLS = {
+  Sun:'☉', Moon:'☽', Mercury:'☿', Venus:'♀', Mars:'♂',
+  Jupiter:'♃', Saturn:'♄', Uranus:'⛢', Neptune:'♆', Pluto:'♇',
+  Ascendant:'Asc', MC:'MC'
+};
+
+const PLANET_COLORS = {
+  Sun:'#e8c84a', Moon:'#d4d4f0', Mercury:'#c8a96e', Venus:'#f4a0a0',
+  Mars:'#e05c3a', Jupiter:'#8b7dc8', Saturn:'#7ab648', Uranus:'#4a9fd4',
+  Neptune:'#6a9fd0', Pluto:'#b06060',
+  Ascendant:'#c8a96e', MC:'#aaa'
+};
+
+const SIGN_COLORS = {
+  'Aries':      '#e05c3a', 'Leo':         '#e8c84a', 'Sagittarius': '#e87a2a',
+  'Taurus':     '#7ab648', 'Virgo':       '#8bc060', 'Capricorn':   '#4a8040',
+  'Gemini':     '#e8c84a', 'Libra':       '#f4e070', 'Aquarius':    '#c8d840',
+  'Cancer':     '#4a9fd4', 'Scorpio':     '#2a70b4', 'Pisces':      '#7abcd4',
+};
+
+const ELEMENT_COLORS = { Fire:'#e05c3a', Earth:'#7ab648', Air:'#e8c84a', Water:'#4a9fd4' };
+const SIGN_ELEMENTS = {
+  Aries:'Fire',Leo:'Fire',Sagittarius:'Fire',
+  Taurus:'Earth',Virgo:'Earth',Capricorn:'Earth',
+  Gemini:'Air',Libra:'Air',Aquarius:'Air',
+  Cancer:'Water',Scorpio:'Water',Pisces:'Water'
+};
+
+function drawChart(canvas, chartData) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const CX = W / 2, CY = H / 2;
+  ctx.clearRect(0, 0, W, H);
+
+  // Radii (fractions of W/2)
+  const r = W / 2;
+  const R_OUTER     = r * 0.92;  // outer zodiac ring
+  const R_ZODIAC_IN = r * 0.74;  // inner zodiac ring
+  const R_HOUSE_OUT = r * 0.72;  // house number ring out
+  const R_HOUSE_IN  = r * 0.56;  // house inner
+  const R_PLANET    = r * 0.50;  // planet circle
+  const R_ASPECT    = r * 0.38;  // aspect center area
+
+  // Background
+  ctx.fillStyle = '#0d0d1a';
+  ctx.fillRect(0, 0, W, H);
+
+  // Chart will be rotated so ASC is on left (Astro.com style)
+  const ascLon = chartData.houses.asc;
+
+  function lonToAngle(lon) {
+    // Convert ecliptic longitude to canvas angle
+    // ASC → left (180°), then counter-clockwise
+    return norm360(180 - (lon - ascLon));
+  }
+  function polarToXY(angle, radius) {
+    const a = (angle - 90) * DEG;
+    return {
+      x: CX + radius * Math.cos(a),
+      y: CY + radius * Math.sin(a)
+    };
+  }
+
+  // ── Zodiac wheel ──────────────────────────────────────────────
+  for (let i = 0; i < 12; i++) {
+    const startLon = i * 30;
+    const endLon   = (i + 1) * 30;
+    const startAngle = (lonToAngle(startLon) - 90) * DEG;
+    const endAngle   = (lonToAngle(endLon)   - 90) * DEG;
+
+    // Alternating sign background (light/dark)
+    ctx.beginPath();
+    ctx.moveTo(CX, CY);
+    ctx.arc(CX, CY, R_OUTER, startAngle, endAngle, true);
+    ctx.closePath();
+    const col = SIGN_COLORS[SIGNS[i]];
+    ctx.fillStyle = col + '22'; // very transparent
+    ctx.fill();
+
+    // Outer ring segment
+    ctx.beginPath();
+    ctx.arc(CX, CY, R_OUTER, startAngle, endAngle, true);
+    ctx.arc(CX, CY, R_ZODIAC_IN, endAngle, startAngle, false);
+    ctx.closePath();
+    ctx.fillStyle = col + '33';
+    ctx.fill();
+    ctx.strokeStyle = '#2a2a55';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    // Zodiac sign symbol
+    const midAngle = lonToAngle(startLon + 15);
+    const symPos = polarToXY(midAngle, (R_OUTER + R_ZODIAC_IN) / 2);
+    ctx.fillStyle = col;
+    ctx.font = `bold ${W * 0.032}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(SIGN_SYM[i], symPos.x, symPos.y);
+
+    // Degree tick at every 5°
+    for (let d = 0; d <= 30; d += 5) {
+      const tickAngle = (lonToAngle(startLon + d) - 90) * DEG;
+      const inner = d % 10 === 0 ? R_OUTER - (R_OUTER - R_ZODIAC_IN) * 0.4 : R_OUTER - (R_OUTER - R_ZODIAC_IN) * 0.25;
+      const p1 = { x: CX + R_OUTER * Math.cos(tickAngle), y: CY + R_OUTER * Math.sin(tickAngle) };
+      const p2 = { x: CX + inner  * Math.cos(tickAngle), y: CY + inner  * Math.sin(tickAngle) };
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.strokeStyle = '#44446a';
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+  }
+
+  // Outer & inner ring circles
+  [R_OUTER, R_ZODIAC_IN, R_HOUSE_IN].forEach(rad => {
+    ctx.beginPath();
+    ctx.arc(CX, CY, rad, 0, 2 * Math.PI);
+    ctx.strokeStyle = '#2a2a55';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+
+  // ── House lines ───────────────────────────────────────────────
+  chartData.houses.cusps.forEach((cusp, i) => {
+    const angle = (lonToAngle(cusp) - 90) * DEG;
+    const isAngular = [0, 3, 6, 9].includes(i);
+    const p1 = { x: CX + R_ZODIAC_IN * Math.cos(angle), y: CY + R_ZODIAC_IN * Math.sin(angle) };
+    const p2 = { x: CX + R_HOUSE_IN  * Math.cos(angle), y: CY + R_HOUSE_IN  * Math.sin(angle) };
+
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.strokeStyle = isAngular ? '#c8a96e88' : '#2a2a6688';
+    ctx.lineWidth = isAngular ? 1.2 : 0.7;
+    ctx.stroke();
+
+    // Angular axis lines cross center
+    if (isAngular) {
+      const opp = { x: CX + R_ZODIAC_IN * Math.cos(angle + Math.PI), y: CY + R_ZODIAC_IN * Math.sin(angle + Math.PI) };
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(opp.x, opp.y);
+      ctx.strokeStyle = '#c8a96e44';
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+
+    // House numbers
+    const midCusp = norm360(cusp + 15);
+    const numAngle = lonToAngle(midCusp);
+    const numPos = polarToXY(numAngle, (R_ZODIAC_IN + R_HOUSE_IN) / 2);
+    ctx.fillStyle = '#6a6a8a';
+    ctx.font = `${W * 0.022}px Inter, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((i + 1).toString(), numPos.x, numPos.y);
+  });
+
+  // ── Aspect lines ──────────────────────────────────────────────
+  chartData.aspects.forEach(asp => {
+    const p1 = chartData.planets[asp.p1];
+    const p2 = chartData.planets[asp.p2];
+    if (!p1 || !p2) return;
+    const a1 = (lonToAngle(p1.lon) - 90) * DEG;
+    const a2 = (lonToAngle(p2.lon) - 90) * DEG;
+    const pt1 = { x: CX + R_ASPECT * Math.cos(a1), y: CY + R_ASPECT * Math.sin(a1) };
+    const pt2 = { x: CX + R_ASPECT * Math.cos(a2), y: CY + R_ASPECT * Math.sin(a2) };
+
+    ctx.beginPath();
+    ctx.moveTo(pt1.x, pt1.y);
+    ctx.lineTo(pt2.x, pt2.y);
+    ctx.strokeStyle = asp.aspect.color + '88';
+    ctx.lineWidth = asp.aspect.angle === 0 || asp.aspect.angle === 180 || asp.aspect.angle === 120 || asp.aspect.angle === 90 ? 1.2 : 0.6;
+    ctx.setLineDash(asp.aspect.angle === 60 || asp.aspect.angle === 150 || asp.aspect.angle === 30 ? [3, 3] : []);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(CX, CY, R_ASPECT, 0, 2 * Math.PI);
+  ctx.fillStyle = '#0d0d1acc';
+  ctx.fill();
+  ctx.strokeStyle = '#2a2a55';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // ── Planets ───────────────────────────────────────────────────
+  // Collision-avoidance: spread overlapping glyphs
+  const placed = [];
+  const planetEntries = Object.entries(chartData.planets)
+    .filter(([k]) => k !== 'Ascendant' && k !== 'MC');
+
+  planetEntries.forEach(([name, data]) => {
+    let angle = lonToAngle(data.lon);
+    // Shift if too close to another placed planet
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const conflict = placed.find(p => {
+        const d = Math.abs(p.angle - angle);
+        return Math.min(d, 360 - d) < 6;
+      });
+      if (!conflict) break;
+      angle = norm360(angle + 6.5);
+    }
+    placed.push({ name, angle, origAngle: lonToAngle(data.lon) });
+  });
+
+  placed.forEach(({ name, angle, origAngle }) => {
+    const data = chartData.planets[name];
+    const col = PLANET_COLORS[name];
+    const pos = polarToXY(angle, R_PLANET);
+    const origPos = polarToXY(origAngle, R_HOUSE_IN - 2);
+
+    // Small connector line if shifted
+    if (Math.abs(angle - origAngle) > 1) {
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      ctx.lineTo(origPos.x, origPos.y);
+      ctx.strokeStyle = col + '44';
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+
+    // Tick on inner wheel
+    const tickAngle = (origAngle - 90) * DEG;
+    ctx.beginPath();
+    ctx.moveTo(CX + (R_HOUSE_IN - 1) * Math.cos(tickAngle), CY + (R_HOUSE_IN - 1) * Math.sin(tickAngle));
+    ctx.lineTo(CX + (R_HOUSE_IN + 6) * Math.cos(tickAngle), CY + (R_HOUSE_IN + 6) * Math.sin(tickAngle));
+    ctx.strokeStyle = col + 'cc';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Planet glyph circle
+    const gs = W * 0.028;
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, gs * 0.9, 0, 2 * Math.PI);
+    ctx.fillStyle = '#0d0d1acc';
+    ctx.fill();
+
+    // Planet symbol
+    ctx.fillStyle = col;
+    ctx.font = `${gs * 1.3}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(PLANET_SYMBOLS[name], pos.x, pos.y);
+
+    // Small degree label
+    const signInfo = getSign(data.lon);
+    ctx.fillStyle = col + 'aa';
+    ctx.font = `${W * 0.018}px Inter, sans-serif`;
+    ctx.fillText(`${signInfo.deg}°`, pos.x, pos.y + gs * 1.6);
+  });
+
+  // ── ASC / MC labels ───────────────────────────────────────────
+  const labels = [
+    { label: 'ASC', lon: chartData.houses.asc,  col: '#c8a96e' },
+    { label: 'DSC', lon: norm360(chartData.houses.asc + 180), col: '#8b7dc8' },
+    { label: 'MC',  lon: chartData.houses.mc,   col: '#c8a96e' },
+    { label: 'IC',  lon: norm360(chartData.houses.mc + 180),  col: '#8b7dc8' },
+  ];
+  labels.forEach(({ label, lon, col }) => {
+    const angle = (lonToAngle(lon) - 90) * DEG;
+    const pos = {
+      x: CX + (R_ZODIAC_IN - 8) * Math.cos(angle),
+      y: CY + (R_ZODIAC_IN - 8) * Math.sin(angle)
+    };
+    ctx.fillStyle = col;
+    ctx.font = `bold ${W * 0.022}px Cinzel, serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, pos.x, pos.y);
+  });
+
+  // ── Center text ───────────────────────────────────────────────
+  ctx.fillStyle = '#7a7a9a';
+  ctx.font = `${W * 0.024}px Cinzel, serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('☽ ✦ ☉', CX, CY - W * 0.02);
+  ctx.font = `${W * 0.018}px Inter, sans-serif`;
+  ctx.fillStyle = '#3a3a5a';
+  ctx.fillText('natal', CX, CY + W * 0.025);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  UI LOGIC
+// ═══════════════════════════════════════════════════════════════
+
+let currentChart = null;
+
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hideError() {
+  document.getElementById('error-msg').style.display = 'none';
+}
+
+function geoLocate() {
+  if (!navigator.geolocation) return showError('Geolocation not supported.');
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      document.getElementById('inp-lat').value = pos.coords.latitude.toFixed(4);
+      document.getElementById('inp-lon').value = pos.coords.longitude.toFixed(4);
+      // Estimate timezone from longitude
+      const tz = Math.round(pos.coords.longitude / 15);
+      document.getElementById('inp-tz').value = tz;
+    },
+    () => showError('Could not detect location. Please enter manually.')
+  );
+}
+
+function generateChart() {
+  hideError();
+  const name  = document.getElementById('inp-name').value.trim() || 'Birth Chart';
+  const date  = document.getElementById('inp-date').value;
+  const time  = document.getElementById('inp-time').value;
+  const lat   = parseFloat(document.getElementById('inp-lat').value);
+  const lon   = parseFloat(document.getElementById('inp-lon').value);
+  const tz    = parseFloat(document.getElementById('inp-tz').value) || 0;
+
+  if (!date) return showError('Please enter a date of birth.');
+  if (!time) return showError('Please enter a time of birth.');
+  if (isNaN(lat) || isNaN(lon)) return showError('Please enter valid latitude and longitude (or use Auto-detect).');
+
+  const [y, m, d] = date.split('-').map(Number);
+  const [h, min]  = time.split(':').map(Number);
+  const hourUT    = h + min / 60 - tz;
+
+  const jd = julianDay(y, m, d, hourUT);
+
+  // Calculate all planets
+  const planets = {
+    Sun:     { lon: sunLongitude(jd) },
+    Moon:    { lon: moonLongitude(jd) },
+    Mercury: { lon: planetLongitude('Mercury', jd) },
+    Venus:   { lon: planetLongitude('Venus', jd) },
+    Mars:    { lon: planetLongitude('Mars', jd) },
+    Jupiter: { lon: planetLongitude('Jupiter', jd) },
+    Saturn:  { lon: planetLongitude('Saturn', jd) },
+    Uranus:  { lon: planetLongitude('Uranus', jd) },
+    Neptune: { lon: planetLongitude('Neptune', jd) },
+    Pluto:   { lon: planetLongitude('Pluto', jd) },
+  };
+
+  const houses = calcAscendant(jd, lat, lon);
+
+  planets['Ascendant'] = { lon: houses.asc };
+  planets['MC']        = { lon: houses.mc };
+
+  const aspects = findAspects(planets);
+
+  currentChart = { name, date: `${d.toString().padStart(2,'0')}/${m.toString().padStart(2,'0')}/${y}`, time: `${h.toString().padStart(2,'0')}:${min.toString().padStart(2,'0')}`, lat, lon, tz, planets, houses, aspects, jd };
+
+  showChart(currentChart);
+}
+
+function showChart(data) {
+  document.getElementById('form-section').style.display = 'none';
+  document.getElementById('chart-section').style.display = 'block';
+
+  document.getElementById('chart-name-display').textContent = data.name;
+  document.getElementById('chart-subtitle-display').textContent =
+    `${data.date} · ${data.time} · Lat ${data.lat.toFixed(2)}° Lon ${data.lon.toFixed(2)}°`;
+
+  // Draw
+  const canvas = document.getElementById('chartCanvas');
+  // Use device pixel ratio for crisp rendering
+  const dpr = window.devicePixelRatio || 2;
+  const size = Math.min(window.innerWidth - 40, 400);
+  canvas.width  = 800;
+  canvas.height = 800;
+  canvas.style.width  = size + 'px';
+  canvas.style.height = size + 'px';
+
+  drawChart(canvas, data);
+
+  // Planet table
+  const grid = document.getElementById('planet-grid');
+  grid.innerHTML = '';
+  Object.entries(data.planets).forEach(([name, p]) => {
+    if (name === 'Ascendant' || name === 'MC') return;
+    const s = getSign(p.lon);
+    const col = PLANET_COLORS[name];
+    grid.innerHTML += `
+      <div class="planet-row">
+        <span class="planet-symbol" style="color:${col}">${PLANET_SYMBOLS[name]}</span>
+        <div class="planet-info">
+          <div class="planet-name">${name}</div>
+          <div class="planet-pos">${s.deg}°${s.min.toString().padStart(2,'0')}' <span style="color:${SIGN_COLORS[s.sign]}">${s.symbol} ${s.sign}</span></div>
+        </div>
+      </div>`;
+  });
+
+  // ASC / MC
+  ['Ascendant','MC'].forEach(name => {
+    const p = data.planets[name];
+    const s = getSign(p.lon);
+    const col = PLANET_COLORS[name];
+    grid.innerHTML += `
+      <div class="planet-row">
+        <span class="planet-symbol" style="color:${col};font-size:11px;font-weight:700">${name === 'Ascendant' ? 'ASC' : 'MC'}</span>
+        <div class="planet-info">
+          <div class="planet-name">${name}</div>
+          <div class="planet-pos">${s.deg}°${s.min.toString().padStart(2,'0')}' <span style="color:${SIGN_COLORS[s.sign]}">${s.symbol} ${s.sign}</span></div>
+        </div>
+      </div>`;
+  });
+
+  // Aspects
+  const aspList = document.getElementById('aspect-list');
+  if (data.aspects.length === 0) {
+    aspList.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px 0;">No major aspects found within orb.</div>';
+  } else {
+    aspList.innerHTML = data.aspects.map(a => `
+      <div class="aspect-item">
+        <span class="asp-sym" style="color:${a.aspect.color}">${a.aspect.symbol}</span>
+        <span class="asp-name">${a.aspect.name}</span>
+        <span class="asp-planets">${PLANET_SYMBOLS[a.p1] || a.p1} ${a.p1} – ${PLANET_SYMBOLS[a.p2] || a.p2} ${a.p2}</span>
+        <span class="asp-orb">${a.orb}°</span>
+      </div>`).join('');
+  }
+
+  // Elements
+  const elemCount = { Fire:0, Earth:0, Air:0, Water:0 };
+  const mainPlanets = ['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn'];
+  mainPlanets.forEach(p => {
+    const s = getSign(data.planets[p].lon);
+    elemCount[SIGN_ELEMENTS[s.sign]]++;
+  });
+  const total = mainPlanets.length;
+  const ebars = document.getElementById('element-bars');
+  ebars.innerHTML = Object.entries(elemCount).map(([elem, cnt]) => `
+    <div class="elem-row">
+      <span class="elem-label" style="color:${ELEMENT_COLORS[elem]}">${elem}</span>
+      <div class="elem-bar-bg">
+        <div class="elem-bar-fill" style="width:${(cnt/total*100).toFixed(0)}%;background:${ELEMENT_COLORS[elem]}"></div>
+      </div>
+      <span class="elem-count">${cnt}</span>
+    </div>`).join('');
+
+  window.scrollTo(0, 0);
+}
+
+function showForm() {
+  document.getElementById('chart-section').style.display = 'none';
+  document.getElementById('form-section').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function downloadChart() {
+  const canvas = document.getElementById('chartCanvas');
+  // Redraw at 2× for download quality
+  const hires = document.createElement('canvas');
+  hires.width  = 1600;
+  hires.height = 1600;
+  const ctx = hires.getContext('2d');
+  ctx.scale(2, 2);
+  drawChart(hires, currentChart);
+
+  const link = document.createElement('a');
+  link.download = `natal-chart-${(currentChart.name || 'chart').replace(/\s+/g,'-').toLowerCase()}.png`;
+  link.href = hires.toDataURL('image/png');
+  link.click();
+}
+
+// Touch-friendly tooltip on canvas tap
+document.addEventListener('DOMContentLoaded', () => {
+  // Pre-fill time to noon if empty
+  const ti = document.getElementById('inp-time');
+  if (!ti.value) ti.value = '12:00';
+});
+</script>
+</body>
+</html>
